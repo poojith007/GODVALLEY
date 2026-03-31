@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin — GODVALLEY</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;900&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .admin-tabs {
+        display: flex;
+        gap: 2px;
+        padding: 0 40px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+      .admin-tab {
+        padding: 14px 32px;
+        font-family: "Cinzel", serif;
+        font-size: 0.75rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+        cursor: pointer;
+        border: none;
+        border-bottom: 2px solid transparent;
+        background: none;
+        transition: all 0.3s;
+      }
+      .admin-tab:hover {
+        color: var(--text);
+      }
+      .admin-tab.active {
+        color: var(--gold);
+        border-bottom-color: var(--gold);
+      }
+      .tab-panel {
+        display: none;
+      }
+      .tab-panel.active {
+        display: block;
+      }
+
+      .contact-card {
+        background: var(--surface);
+        border: 1px solid var(--border-soft);
+        padding: 24px 28px;
+        margin-bottom: 2px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 20px;
+        align-items: start;
+        transition: border-color 0.3s;
+      }
+      .contact-card:hover {
+        border-color: var(--border);
+      }
+      .contact-card-name {
+        font-family: "Cinzel", serif;
+        font-size: 1rem;
+        color: var(--text);
+        margin-bottom: 4px;
+      }
+      .contact-card-email {
+        font-size: 0.85rem;
+        color: var(--gold);
+        margin-bottom: 12px;
+        letter-spacing: 0.05em;
+      }
+      .contact-card-message {
+        font-size: 1rem;
+        color: var(--text-dim);
+        font-style: italic;
+        line-height: 1.7;
+        max-width: 640px;
+      }
+      .contact-card-date {
+        font-size: 0.72rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+        opacity: 0.55;
+        margin-top: 12px;
+      }
+      .contacts-count {
+        font-family: "EB Garamond", serif;
+        font-size: 0.95rem;
+        font-style: italic;
+        color: var(--text-dim);
+        margin-bottom: 20px;
+      }
+      .no-contacts {
+        text-align: center;
+        padding: 80px 20px;
+        color: var(--text-dim);
+        font-style: italic;
+        font-size: 1.2rem;
+      }
+    </style>
+  </head>
+  <body class="admin-page">
+    <div class="grain"></div>
+
+    <div class="admin-nav">
+      <div class="admin-brand">GODVALLEY</div>
+      <div class="admin-badge">Admin Dashboard</div>
+    </div>
+
+    <!-- STATS -->
+    <div class="admin-stats">
+      <div class="admin-stat">
+        <div class="admin-stat-label">Total Orders</div>
+        <div class="admin-stat-val" id="totalOrders">—</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-label">Total Revenue</div>
+        <div class="admin-stat-val" id="revenue">—</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-label">Pending</div>
+        <div class="admin-stat-val" id="pending">—</div>
+      </div>
+      <div class="admin-stat">
+        <div class="admin-stat-label">Messages</div>
+        <div class="admin-stat-val" id="messagesCount">—</div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchTab('orders', this)">
+        Orders
+      </button>
+      <button class="admin-tab" onclick="switchTab('contacts', this)">
+        Contact Messages
+      </button>
+    </div>
+
+    <div class="admin-body">
+      <!-- ORDERS TAB -->
+      <div class="tab-panel active" id="tab-orders">
+        <div class="admin-controls">
+          <input
+            class="admin-search"
+            id="search"
+            placeholder="Search by name…"
+          />
+          <select class="admin-filter" id="filter">
+            <option value="All">All Orders</option>
+            <option value="Pending">Pending</option>
+            <option value="Delivered">Delivered</option>
+          </select>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+
+      <!-- CONTACTS TAB -->
+      <div class="tab-panel" id="tab-contacts">
+        <p class="contacts-count" id="contactsCount"></p>
+        <div id="contactsList"></div>
+      </div>
+    </div>
+
+    <script>
+      const BASE_URL = "https://godvalley-backend.onrender.com";
+      let orders = [];
+      let contacts = [];
+
+      /* ── TABS ── */
+      function switchTab(tab, btn) {
+        document
+          .querySelectorAll(".admin-tab")
+          .forEach((t) => t.classList.remove("active"));
+        document
+          .querySelectorAll(".tab-panel")
+          .forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${tab}`).classList.add("active");
+      }
+
+      /* ── ANALYTICS ── */
+      async function loadAnalytics() {
+        try {
+          const res = await fetch(`${BASE_URL}/api/analytics`);
+          const data = await res.json();
+          document.getElementById("totalOrders").textContent = data.totalOrders;
+          document.getElementById("revenue").textContent =
+            "₹" + data.totalRevenue.toLocaleString("en-IN");
+          document.getElementById("pending").textContent = data.pending;
+        } catch (err) {
+          console.error("Analytics error:", err);
+        }
+      }
+
+      /* ── ORDERS ── */
+      async function loadOrders() {
+        try {
+          const res = await fetch(`${BASE_URL}/api/orders`);
+          orders = await res.json();
+          renderOrders();
+        } catch (err) {
+          console.error("Orders error:", err);
+        }
+      }
+
+      function renderOrders() {
+        const container = document.getElementById("ordersList");
+        const search = document.getElementById("search").value.toLowerCase();
+        const filter = document.getElementById("filter").value;
+        container.innerHTML = "";
+
+        const filtered = orders.filter(
+          (o) =>
+            o.name.toLowerCase().includes(search) &&
+            (filter === "All" || o.status === filter),
+        );
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="no-orders">No orders found.</div>`;
+          return;
+        }
+
+        filtered.forEach((order) => {
+          const statusClass =
+            order.status === "Delivered"
+              ? "status-delivered"
+              : "status-pending";
+          const items = order.cart
+            .map((i) => `<li>${i.name} ×${i.qty}</li>`)
+            .join("");
+          const div = document.createElement("div");
+          div.className = "order-card";
+          div.innerHTML = `
+          <div>
+            <div class="order-name">
+              ${order.name}
+              <span class="order-total" style="margin-left:16px">₹${order.total.toLocaleString("en-IN")}</span>
+            </div>
+            <div class="order-meta">
+              ${order.address}, ${order.city} — ${order.pincode || ""}
+              <br/>Payment: ${order.payment}
+              <br/>Placed: ${new Date(order.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+            </div>
+            <ul class="order-items">${items}</ul>
+            <span class="order-status ${statusClass}">${order.status === "Delivered" ? "✓" : "⏳"} ${order.status}</span>
+          </div>
+          <div class="order-actions">
+            ${order.status !== "Delivered" ? `<button class="btn-deliver" onclick="markDone('${order._id}')">Mark Delivered</button>` : ""}
+            <button class="btn-delete-order" onclick="deleteOrder('${order._id}')">Delete</button>
+          </div>`;
+          container.appendChild(div);
+        });
+      }
+
+      async function markDone(id) {
+        await fetch(`${BASE_URL}/api/order/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "Delivered" }),
+        });
+        loadOrders();
+        loadAnalytics();
+      }
+
+      async function deleteOrder(id) {
+        if (!confirm("Delete this order?")) return;
+        await fetch(`${BASE_URL}/api/order/${id}`, { method: "DELETE" });
+        loadOrders();
+        loadAnalytics();
+      }
+
+      document.getElementById("search").addEventListener("input", renderOrders);
+      document
+        .getElementById("filter")
+        .addEventListener("change", renderOrders);
+
+      /* ── CONTACTS ── */
+      async function loadContacts() {
+        try {
+          const res = await fetch(`${BASE_URL}/api/contacts`);
+          contacts = await res.json();
+          document.getElementById("messagesCount").textContent =
+            contacts.length;
+          renderContacts();
+        } catch (err) {
+          console.error("Contacts error:", err);
+        }
+      }
+
+      function renderContacts() {
+        const container = document.getElementById("contactsList");
+        const countEl = document.getElementById("contactsCount");
+        container.innerHTML = "";
+
+        if (contacts.length === 0) {
+          countEl.textContent = "";
+          container.innerHTML = `<div class="no-contacts">No messages yet.</div>`;
+          return;
+        }
+
+        countEl.textContent = `${contacts.length} message${contacts.length !== 1 ? "s" : ""} received`;
+
+        contacts.forEach((c) => {
+          const div = document.createElement("div");
+          div.className = "contact-card";
+          div.innerHTML = `
+          <div>
+            <div class="contact-card-name">${c.name}</div>
+            <div class="contact-card-email">${c.email}</div>
+            <div class="contact-card-message">"${c.message}"</div>
+            <div class="contact-card-date">${new Date(c.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
+          </div>
+          <div class="order-actions">
+            <button class="btn-delete-order" onclick="deleteContact('${c._id}')">Delete</button>
+          </div>`;
+          container.appendChild(div);
+        });
+      }
+
+      async function deleteContact(id) {
+        if (!confirm("Delete this message?")) return;
+        await fetch(`${BASE_URL}/api/contact/${id}`, { method: "DELETE" });
+        loadContacts();
+      }
+
+      loadOrders();
+      loadAnalytics();
+      loadContacts();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout — GODVALLEY</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;900&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="checkout-page">
+    <div class="grain"></div>
+
+    <!-- NAV -->
+    <div class="checkout-nav">
+      <a href="index.html">← Back</a>
+      <div class="checkout-brand">GODVALLEY</div>
+    </div>
+
+    <!-- HEADER -->
+    <div class="checkout-header">
+      <h1>Complete Your Order</h1>
+
+      <div class="checkout-steps">
+        <div class="co-step done">
+          <div class="co-dot">1</div>
+          <div class="co-label">Selection</div>
+        </div>
+        <div class="co-step done">
+          <div class="co-dot">2</div>
+          <div class="co-label">Details</div>
+        </div>
+        <div class="co-step">
+          <div class="co-dot">3</div>
+          <div class="co-label">Confirm</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRID -->
+    <div class="checkout-grid">
+      <!-- LEFT: SUMMARY -->
+      <div class="co-panel">
+        <div class="co-panel-title">Order Summary</div>
+        <div id="summaryItems"></div>
+
+        <div class="sum-totals">
+          <div class="sum-row discount-row" id="discountRow">
+            <span>Discount applied</span>
+            <span>−₹<span id="discountAmt">0</span></span>
+          </div>
+          <div class="sum-row final">
+            <span>Total</span>
+            <span>₹<span id="summaryTotal">0</span></span>
+          </div>
+        </div>
+
+        <div class="coupon-wrap">
+          <input
+            type="text"
+            id="coupon"
+            placeholder="COUPON CODE"
+            autocomplete="off"
+          />
+          <button onclick="applyCoupon()">Apply</button>
+        </div>
+        <div class="coupon-msg" id="couponMsg"></div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="co-right">
+        <!-- ADDRESS -->
+        <div class="co-panel">
+          <div class="co-panel-title">Delivery Details</div>
+
+          <div class="co-field">
+            <input type="text" id="name" placeholder=" " />
+            <label>Full Name</label>
+          </div>
+          <div class="co-field">
+            <input type="text" id="address" placeholder=" " />
+            <label>Street Address</label>
+          </div>
+          <div class="co-field-row">
+            <div class="co-field">
+              <input type="text" id="city" placeholder=" " />
+              <label>City</label>
+            </div>
+            <div class="co-field">
+              <input type="text" id="pincode" placeholder=" " maxlength="6" />
+              <label>Pincode</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAYMENT -->
+        <div class="co-panel">
+          <div class="co-panel-title">Payment Method</div>
+          <div class="pay-opts">
+            <div class="pay-opt active" data-method="UPI">
+              <div class="pay-radio"><div class="pay-radio-inner"></div></div>
+              <div class="pay-icon">📱</div>
+              <div class="pay-info">
+                <strong>UPI Payment</strong>
+                <small>Instant transfer via any UPI app</small>
+              </div>
+            </div>
+            <div class="pay-opt" data-method="Card">
+              <div class="pay-radio"><div class="pay-radio-inner"></div></div>
+              <div class="pay-icon">💳</div>
+              <div class="pay-info">
+                <strong>Credit / Debit Card</strong>
+                <small>Visa, Mastercard, RuPay accepted</small>
+              </div>
+            </div>
+            <div class="pay-opt" data-method="COD">
+              <div class="pay-radio"><div class="pay-radio-inner"></div></div>
+              <div class="pay-icon">💵</div>
+              <div class="pay-info">
+                <strong>Cash on Delivery</strong>
+                <small>Pay when your order arrives</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLACE ORDER -->
+        <button class="btn-place" id="placeOrder" type="button">
+          Place Order
+        </button>
+        <div class="secure-note">🔒 Encrypted & Secure Checkout</div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const BASE_URL = "https://godvalley-backend.onrender.com";
+      const cart = JSON.parse(localStorage.getItem("cart")) || [];
+      let rawTotal = 0;
+      let discount = 0;
+
+      /* RENDER SUMMARY */
+      const summaryItems = document.getElementById("summaryItems");
+
+      if (cart.length === 0) {
+        summaryItems.innerHTML = `
+        <div class="co-empty">
+          <p>Your cart is empty.</p>
+          <a href="index.html">Browse the Collection →</a>
+        </div>`;
+        document.getElementById("placeOrder").disabled = true;
+      } else {
+        cart.forEach((item, i) => {
+          const div = document.createElement("div");
+          div.className = "sum-item";
+          div.innerHTML = `
+          <span class="sum-item-name">${item.name} <span style="color:var(--text-dim);font-size:0.85rem">×${item.qty}</span></span>
+          <span class="sum-item-price">₹${(item.price * item.qty).toLocaleString("en-IN")}</span>`;
+          summaryItems.appendChild(div);
+          rawTotal += item.price * item.qty;
+        });
+
+        document.getElementById("summaryTotal").textContent =
+          rawTotal.toLocaleString("en-IN");
+      }
+
+      /* COUPON */
+      function applyCoupon() {
+        const code = document
+          .getElementById("coupon")
+          .value.trim()
+          .toUpperCase();
+        const msg = document.getElementById("couponMsg");
+
+        if (code === "GOD10") {
+          discount = Math.floor(rawTotal * 0.1);
+          document.getElementById("discountAmt").textContent =
+            discount.toLocaleString("en-IN");
+          document.getElementById("discountRow").style.display = "flex";
+          document.getElementById("summaryTotal").textContent = (
+            rawTotal - discount
+          ).toLocaleString("en-IN");
+          msg.textContent = "✓ GOD10 applied — 10% off your order";
+          msg.className = "coupon-msg show success";
+        } else {
+          discount = 0;
+          document.getElementById("discountRow").style.display = "none";
+          document.getElementById("summaryTotal").textContent =
+            rawTotal.toLocaleString("en-IN");
+          msg.textContent = "✗ Invalid coupon code";
+          msg.className = "coupon-msg show error";
+        }
+      }
+
+      /* PAYMENT TOGGLE */
+      document.querySelectorAll(".pay-opt").forEach((opt) => {
+        opt.addEventListener("click", () => {
+          document
+            .querySelectorAll(".pay-opt")
+            .forEach((o) => o.classList.remove("active"));
+          opt.classList.add("active");
+        });
+      });
+
+      /* TOAST */
+      function showToast(msg, type = "error") {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.className = `toast ${type} show`;
+        setTimeout(() => t.classList.remove("show"), 4000);
+      }
+
+      /* VALIDATE */
+      function validateFields() {
+        const fields = ["name", "address", "city", "pincode"];
+        let valid = true;
+        fields.forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el.value.trim()) {
+            el.classList.add("error-field");
+            el.addEventListener(
+              "input",
+              () => el.classList.remove("error-field"),
+              { once: true },
+            );
+            valid = false;
+          }
+        });
+        return valid;
+      }
+
+      /* PLACE ORDER */
+      document.getElementById("placeOrder").addEventListener("click", () => {
+        if (!validateFields()) {
+          showToast("Please fill in all delivery details.", "error");
+          return;
+        }
+        if (cart.length === 0) {
+          showToast("Your cart is empty.", "error");
+          return;
+        }
+
+        const name = document.getElementById("name").value.trim();
+        const address = document.getElementById("address").value.trim();
+        const city = document.getElementById("city").value.trim();
+        const pincode = document.getElementById("pincode").value.trim();
+        const payment =
+          document.querySelector(".pay-opt.active")?.dataset.method || "COD";
+        const finalTotal = rawTotal - discount;
+
+        fetch(`${BASE_URL}/api/order`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            address,
+            city,
+            pincode,
+            payment,
+            cart,
+            total: finalTotal,
+          }),
+        }).catch((err) => console.error("Order sync error:", err));
+
+        localStorage.removeItem("cart");
+        window.location.href = "success.html";
+      });
+    </script>
+  </body>
+</html>

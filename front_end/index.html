@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GODVALLEY — Luxury Wines</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;900&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- PETAL CANVAS -->
+    <canvas id="petalCanvas"></canvas>
+
+    <!-- GRAIN OVERLAY -->
+    <div class="grain"></div>
+
+    <!-- NAV -->
+    <nav class="nav">
+      <div class="nav-brand">GODVALLEY</div>
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#wines">Collection</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="cart-icon" id="cartIcon">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <path d="M16 10a4 4 0 01-8 0" />
+        </svg>
+        <span id="cartCount">0</span>
+      </div>
+    </nav>
+
+    <!-- CART DRAWER -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-drawer" id="cartDrawer">
+      <div class="drawer-header">
+        <h2>Your Selection</h2>
+        <button id="closeCart">✕</button>
+      </div>
+      <div class="drawer-items" id="cartItems"></div>
+      <div class="drawer-footer">
+        <div class="drawer-total">
+          <span>Total</span>
+          <span>₹<span id="cartTotal">0</span></span>
+        </div>
+        <button class="btn-checkout" id="checkoutBtn">
+          Proceed to Checkout
+        </button>
+        <button class="btn-continue" id="continueShopping">
+          Continue Shopping
+        </button>
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero">
+      <video autoplay muted loop playsinline class="bg-video">
+        <source src="images/wine.mp4" type="video/mp4" />
+      </video>
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+        <div class="hero-eyebrow">Est. since forever</div>
+        <h1 class="hero-title">
+          <span class="title-line">GOD</span>
+          <span class="title-line accent">VALLEY</span>
+        </h1>
+        <p class="hero-sub">Where the vine meets the divine</p>
+        <div class="hero-divider">
+          <span></span>
+          <div class="hero-gem">◆</div>
+          <span></span>
+        </div>
+        <button class="hero-cta" id="exploreBtn">Explore the Collection</button>
+      </div>
+
+      <div class="hero-scroll">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about reveal" id="about">
+      <div class="about-inner">
+        <div class="about-label">Our Story</div>
+        <h2 class="about-title">
+          Crafted in Darkness,<br /><em>Born in Light</em>
+        </h2>
+        <p class="about-text">
+          Every bottle carries the memory of soil, sun, and shadow. Our wines
+          are not made — they are summoned from the earth, aged in silence, and
+          released only when they are ready to speak.
+        </p>
+        <div class="about-stats">
+          <div class="stat">
+            <span class="stat-num">12</span
+            ><span class="stat-label">Varieties</span>
+          </div>
+          <div class="stat-sep">◆</div>
+          <div class="stat">
+            <span class="stat-num">40+</span
+            ><span class="stat-label">Years of Craft</span>
+          </div>
+          <div class="stat-sep">◆</div>
+          <div class="stat">
+            <span class="stat-num">∞</span
+            ><span class="stat-label">Memories Made</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-image-wrap">
+        <img src="rose.png" alt="Grapes and roses" class="about-image" />
+        <div class="about-image-border"></div>
+      </div>
+    </section>
+
+    <!-- COLLECTION -->
+    <section id="wines" class="collection">
+      <div class="collection-header reveal">
+        <div class="section-label">The Collection</div>
+        <h2 class="section-title">Select Your <em>Poison</em></h2>
+      </div>
+      <div class="wine-grid" id="wineGrid"></div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="contact reveal">
+      <div class="contact-inner">
+        <div class="section-label">Reach Out</div>
+        <h2 class="section-title">Begin a <em>Conversation</em></h2>
+        <p class="contact-sub">
+          We respond within 24 hours. No spam — only wine talk.
+        </p>
+
+        <div class="contact-form">
+          <div class="form-row">
+            <div class="form-field">
+              <input type="text" id="cName" placeholder=" " />
+              <label>Your Name</label>
+            </div>
+            <div class="form-field">
+              <input type="email" id="cEmail" placeholder=" " />
+              <label>Your Email</label>
+            </div>
+          </div>
+          <div class="form-field">
+            <textarea id="cMessage" rows="4" placeholder=" "></textarea>
+            <label>Your Message</label>
+          </div>
+          <button class="btn-submit" id="submitBtn">Send Message</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="footer-brand">GODVALLEY</div>
+      <p class="footer-tagline">Luxury Wines Crafted to Perfection</p>
+      <div class="footer-line"></div>
+      <p class="footer-copy">© 2025 Godvalley. All rights reserved.</p>
+    </footer>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

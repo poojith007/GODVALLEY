@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Placed — GODVALLEY</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;900&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="success-page">
+    <div class="grain"></div>
+    <canvas id="petalCanvas"></canvas>
+
+    <div class="success-glow"></div>
+
+    <div class="success-icon">🍷</div>
+
+    <h1 class="success-title">Order Confirmed</h1>
+    <p class="success-sub">Your premium selection is on its way to you.</p>
+
+    <div class="success-divider">
+      <span></span>
+      <div class="success-gem">◆</div>
+      <span></span>
+    </div>
+
+    <button class="btn-success" onclick="window.location.href = 'index.html'">
+      Continue Shopping
+    </button>
+
+    <script>
+      /* Petals on success page */
+      const canvas = document.getElementById("petalCanvas");
+      const ctx = canvas.getContext("2d");
+      let petals = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      const colors = [
+        "rgba(180,50,80,0.5)",
+        "rgba(212,101,122,0.4)",
+        "rgba(201,168,76,0.3)",
+        "rgba(220,130,150,0.35)",
+      ];
+
+      function makePetal() {
+        return {
+          x: Math.random() * canvas.width,
+          y: -20,
+          size: Math.random() * 10 + 5,
+          vy: Math.random() * 0.9 + 0.4,
+          vx: (Math.random() - 0.5) * 0.6,
+          rot: Math.random() * Math.PI * 2,
+          rspd: (Math.random() - 0.5) * 0.04,
+          alpha: Math.random() * 0.5 + 0.25,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          sway: Math.random() * 0.03 + 0.01,
+          swayOff: Math.random() * Math.PI * 2,
+        };
+      }
+
+      let lastT = 0;
+      function animate(ts) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const t = ts / 1000;
+
+        if (ts - lastT > 300 && petals.length < 50) {
+          petals.push(makePetal());
+          lastT = ts;
+        }
+
+        petals = petals.filter((p) => p.y < canvas.height + 40);
+
+        petals.forEach((p) => {
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(t * p.sway * 100 + p.swayOff) * 0.4;
+          p.rot += p.rspd;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size * 0.5, p.size, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      animate(0);
+    </script>
+  </body>
+</html>
