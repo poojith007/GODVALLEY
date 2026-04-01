@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — GODVALLEY</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;900&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .auth-page {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: var(--black);
+        overflow: hidden;
+      }
+
+      /* ── LEFT PANEL ── */
+      .auth-left {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 60px;
+        overflow: hidden;
+      }
+
+      .auth-left-bg {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            135deg,
+            rgba(139, 26, 47, 0.25) 0%,
+            rgba(6, 4, 6, 0.9) 60%
+          ),
+          url("rose.png") center/cover no-repeat;
+        z-index: 0;
+        filter: saturate(0.8);
+      }
+
+      .auth-left-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to right,
+          rgba(6, 4, 6, 0.1),
+          rgba(6, 4, 6, 0.7)
+        );
+        z-index: 1;
+      }
+
+      .auth-left-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+      }
+
+      .auth-brand {
+        font-family: "Cinzel", serif;
+        font-size: 3rem;
+        font-weight: 900;
+        letter-spacing: 0.3em;
+        color: var(--gold);
+        margin-bottom: 16px;
+        text-shadow: 0 4px 32px rgba(0, 0, 0, 0.8);
+      }
+
+      .auth-tagline {
+        font-family: "EB Garamond", serif;
+        font-style: italic;
+        font-size: 1.2rem;
+        color: var(--cream-dim);
+        letter-spacing: 0.1em;
+        margin-bottom: 48px;
+      }
+
+      .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        justify-content: center;
+        margin-bottom: 40px;
+      }
+
+      .auth-divider span {
+        width: 60px;
+        height: 1px;
+        background: linear-gradient(to right, transparent, var(--gold));
+      }
+
+      .auth-divider span:last-child {
+        background: linear-gradient(to left, transparent, var(--gold));
+      }
+
+      .auth-divider i {
+        color: var(--gold);
+        font-size: 8px;
+        font-style: normal;
+      }
+
+      .auth-quote {
+        font-family: "EB Garamond", serif;
+        font-style: italic;
+        font-size: 1.05rem;
+        color: rgba(240, 232, 223, 0.6);
+        line-height: 1.8;
+        max-width: 320px;
+      }
+
+      /* ── RIGHT PANEL ── */
+      .auth-right {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 60px 80px;
+        background: var(--surface);
+        border-left: 1px solid var(--border-soft);
+        position: relative;
+      }
+
+      .auth-right::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--rose),
+          var(--gold),
+          transparent
+        );
+      }
+
+      .auth-form-wrap {
+        width: 100%;
+        max-width: 380px;
+      }
+
+      /* ROLE TOGGLE */
+      .role-toggle {
+        display: flex;
+        background: var(--surface2);
+        border: 1px solid var(--border-soft);
+        border-radius: 2px;
+        padding: 4px;
+        margin-bottom: 40px;
+        gap: 4px;
+      }
+
+      .role-btn {
+        flex: 1;
+        padding: 12px;
+        background: none;
+        border: none;
+        color: var(--text-dim);
+        font-family: "Cinzel", serif;
+        font-size: 0.72rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 1px;
+        transition: all 0.3s;
+      }
+
+      .role-btn.active {
+        background: var(--rose);
+        color: white;
+      }
+
+      /* FORM HEADER */
+      .form-heading {
+        font-family: "Cinzel", serif;
+        font-size: 1.6rem;
+        font-weight: 500;
+        color: var(--cream);
+        margin-bottom: 8px;
+        letter-spacing: 0.05em;
+      }
+
+      .form-subheading {
+        font-family: "EB Garamond", serif;
+        font-style: italic;
+        font-size: 1rem;
+        color: var(--text-dim);
+        margin-bottom: 36px;
+      }
+
+      /* FIELDS */
+      .auth-field {
+        position: relative;
+        margin-bottom: 20px;
+      }
+
+      .auth-field input {
+        width: 100%;
+        padding: 18px 16px 8px;
+        background: var(--deep);
+        border: 1px solid var(--border-soft);
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+        font-family: "EB Garamond", serif;
+        font-size: 1rem;
+        border-radius: 2px;
+        outline: none;
+        transition: border-color 0.3s;
+        letter-spacing: 0.04em;
+      }
+
+      .auth-field input:focus {
+        border-color: var(--gold);
+      }
+      .auth-field input.error {
+        border-color: var(--rose-bright) !important;
+      }
+
+      .auth-field label {
+        position: absolute;
+        top: 14px;
+        left: 16px;
+        color: var(--text-dim);
+        font-size: 0.85rem;
+        letter-spacing: 0.1em;
+        pointer-events: none;
+        transition: all 0.3s;
+      }
+
+      .auth-field input:not(:placeholder-shown) ~ label,
+      .auth-field input:focus ~ label {
+        top: 5px;
+        font-size: 0.65rem;
+        color: var(--gold);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      /* SUBMIT */
+      .btn-auth {
+        width: 100%;
+        padding: 18px;
+        background: linear-gradient(135deg, var(--rose), var(--rose-bright));
+        border: none;
+        color: white;
+        font-family: "Cinzel", serif;
+        font-size: 0.85rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        cursor: pointer;
+        border-radius: 2px;
+        transition: all 0.4s;
+        margin-top: 8px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn-auth:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(181, 32, 66, 0.45);
+      }
+
+      .btn-auth:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-auth .spinner {
+        display: none;
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        margin: 0 auto;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .btn-auth.loading .btn-text {
+        display: none;
+      }
+      .btn-auth.loading .spinner {
+        display: block;
+      }
+
+      /* SWITCH */
+      .auth-switch {
+        text-align: center;
+        margin-top: 28px;
+        font-family: "EB Garamond", serif;
+        font-size: 0.95rem;
+        color: var(--text-dim);
+      }
+
+      .auth-switch a {
+        color: var(--gold);
+        cursor: pointer;
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.3s;
+        text-decoration: none;
+      }
+
+      .auth-switch a:hover {
+        border-bottom-color: var(--gold);
+      }
+
+      /* ERROR MESSAGE */
+      .auth-error {
+        background: rgba(181, 32, 66, 0.1);
+        border: 1px solid rgba(181, 32, 66, 0.3);
+        color: var(--rose-bright);
+        padding: 12px 16px;
+        border-radius: 2px;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+        display: none;
+        font-family: "EB Garamond", serif;
+      }
+
+      .auth-error.show {
+        display: block;
+        animation: shakeX 0.4s ease;
+      }
+
+      @keyframes shakeX {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20%,
+        60% {
+          transform: translateX(-6px);
+        }
+        40%,
+        80% {
+          transform: translateX(6px);
+        }
+      }
+
+      /* SUCCESS */
+      .auth-success {
+        background: rgba(109, 187, 122, 0.1);
+        border: 1px solid rgba(109, 187, 122, 0.3);
+        color: #6dbb7a;
+        padding: 12px 16px;
+        border-radius: 2px;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+        display: none;
+        font-family: "EB Garamond", serif;
+      }
+
+      .auth-success.show {
+        display: block;
+      }
+
+      /* ADMIN BADGE */
+      .admin-hint {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        background: rgba(201, 168, 76, 0.06);
+        border: 1px solid rgba(201, 168, 76, 0.15);
+        border-radius: 2px;
+        margin-bottom: 24px;
+        font-size: 0.85rem;
+        color: var(--text-dim);
+        font-family: "EB Garamond", serif;
+      }
+
+      .admin-hint span {
+        color: var(--gold);
+        font-weight: bold;
+      }
+
+      /* REGISTER PANEL */
+      .register-panel {
+        display: none;
+      }
+      .register-panel.active {
+        display: block;
+      }
+      .login-panel {
+        display: block;
+      }
+      .login-panel.hidden {
+        display: none;
+      }
+
+      /* BACK LINK */
+      .back-home {
+        position: absolute;
+        top: 32px;
+        left: 40px;
+        font-family: "EB Garamond", serif;
+        font-size: 0.85rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+        text-decoration: none;
+        transition: color 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .back-home:hover {
+        color: var(--gold);
+      }
+
+      @media (max-width: 768px) {
+        .auth-page {
+          grid-template-columns: 1fr;
+        }
+        .auth-left {
+          display: none;
+        }
+        .auth-right {
+          padding: 60px 32px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grain"></div>
+    <canvas id="petalCanvas"></canvas>
+
+    <div class="auth-page">
+      <!-- LEFT -->
+      <div class="auth-left">
+        <div class="auth-left-bg"></div>
+        <div class="auth-left-overlay"></div>
+        <div class="auth-left-content">
+          <div class="auth-brand">GODVALLEY</div>
+          <div class="auth-tagline">Where the vine meets the divine</div>
+          <div class="auth-divider"><span></span><i>◆</i><span></span></div>
+          <p class="auth-quote">
+            "Wine is the most civilized thing in the world — a living thing,
+            with a life of its own."
+          </p>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="auth-right">
+        <a class="back-home" href="index.html">← Back to Store</a>
+
+        <div class="auth-form-wrap">
+          <!-- ROLE TOGGLE -->
+          <div class="role-toggle">
+            <button
+              class="role-btn active"
+              id="userRoleBtn"
+              onclick="setRole('user')"
+            >
+              Customer
+            </button>
+            <button
+              class="role-btn"
+              id="adminRoleBtn"
+              onclick="setRole('admin')"
+            >
+              Admin
+            </button>
+          </div>
+
+          <!-- ERROR / SUCCESS -->
+          <div class="auth-error" id="authError"></div>
+          <div class="auth-success" id="authSuccess"></div>
+
+          <!-- ── USER LOGIN PANEL ── -->
+          <div id="userPanel">
+            <!-- LOGIN FORM -->
+            <div class="login-panel" id="loginPanel">
+              <div class="form-heading">Welcome Back</div>
+              <div class="form-subheading">Sign in to your account</div>
+
+              <div class="auth-field">
+                <input
+                  type="email"
+                  id="loginEmail"
+                  placeholder=" "
+                  autocomplete="email"
+                />
+                <label>Email Address</label>
+              </div>
+              <div class="auth-field">
+                <input
+                  type="password"
+                  id="loginPassword"
+                  placeholder=" "
+                  autocomplete="current-password"
+                />
+                <label>Password</label>
+              </div>
+
+              <button class="btn-auth" id="loginBtn" onclick="loginUser()">
+                <span class="btn-text">Sign In</span>
+                <div class="spinner"></div>
+              </button>
+
+              <div class="auth-switch">
+                Don't have an account?
+                <a onclick="showRegister()">Create one</a>
+              </div>
+            </div>
+
+            <!-- REGISTER FORM -->
+            <div class="register-panel" id="registerPanel">
+              <div class="form-heading">Join Us</div>
+              <div class="form-subheading">Create your account</div>
+
+              <div class="auth-field">
+                <input
+                  type="text"
+                  id="regName"
+                  placeholder=" "
+                  autocomplete="name"
+                />
+                <label>Full Name</label>
+              </div>
+              <div class="auth-field">
+                <input
+                  type="email"
+                  id="regEmail"
+                  placeholder=" "
+                  autocomplete="email"
+                />
+                <label>Email Address</label>
+              </div>
+              <div class="auth-field">
+                <input
+                  type="password"
+                  id="regPassword"
+                  placeholder=" "
+                  autocomplete="new-password"
+                />
+                <label>Password</label>
+              </div>
+
+              <button
+                class="btn-auth"
+                id="registerBtn"
+                onclick="registerUser()"
+              >
+                <span class="btn-text">Create Account</span>
+                <div class="spinner"></div>
+              </button>
+
+              <div class="auth-switch">
+                Already have an account? <a onclick="showLogin()">Sign in</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── ADMIN LOGIN PANEL ── -->
+          <div id="adminPanel" style="display: none">
+            <div class="admin-hint">
+              🔐 <span>Admin access only.</span> Restricted area.
+            </div>
+
+            <div class="form-heading">Admin Login</div>
+            <div class="form-subheading">Enter your admin credentials</div>
+
+            <div class="auth-field">
+              <input
+                type="email"
+                id="adminEmail"
+                placeholder=" "
+                autocomplete="off"
+              />
+              <label>Admin Email</label>
+            </div>
+            <div class="auth-field">
+              <input
+                type="password"
+                id="adminPassword"
+                placeholder=" "
+                autocomplete="off"
+              />
+              <label>Admin Password</label>
+            </div>
+
+            <button class="btn-auth" id="adminBtn" onclick="loginAdmin()">
+              <span class="btn-text">Access Dashboard</span>
+              <div class="spinner"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const BASE_URL = "https://godvalley-backend.onrender.com";
+      let currentRole = "user";
+
+      /* ── ROLE TOGGLE ── */
+      function setRole(role) {
+        currentRole = role;
+        clearMessages();
+
+        document
+          .getElementById("userRoleBtn")
+          .classList.toggle("active", role === "user");
+        document
+          .getElementById("adminRoleBtn")
+          .classList.toggle("active", role === "admin");
+        document.getElementById("userPanel").style.display =
+          role === "user" ? "block" : "none";
+        document.getElementById("adminPanel").style.display =
+          role === "admin" ? "block" : "none";
+      }
+
+      /* ── SHOW REGISTER / LOGIN ── */
+      function showRegister() {
+        clearMessages();
+        document.getElementById("loginPanel").classList.add("hidden");
+        document.getElementById("registerPanel").classList.add("active");
+      }
+
+      function showLogin() {
+        clearMessages();
+        document.getElementById("registerPanel").classList.remove("active");
+        document.getElementById("loginPanel").classList.remove("hidden");
+      }
+
+      /* ── MESSAGES ── */
+      function showError(msg) {
+        const el = document.getElementById("authError");
+        el.textContent = msg;
+        el.classList.add("show");
+        document.getElementById("authSuccess").classList.remove("show");
+      }
+
+      function showSuccess(msg) {
+        const el = document.getElementById("authSuccess");
+        el.textContent = msg;
+        el.classList.add("show");
+        document.getElementById("authError").classList.remove("show");
+      }
+
+      function clearMessages() {
+        document.getElementById("authError").classList.remove("show");
+        document.getElementById("authSuccess").classList.remove("show");
+      }
+
+      function setLoading(btnId, loading) {
+        const btn = document.getElementById(btnId);
+        btn.classList.toggle("loading", loading);
+        btn.disabled = loading;
+      }
+
+      /* ── USER LOGIN ── */
+      async function loginUser() {
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value.trim();
+
+        if (!email || !password) {
+          showError("Please fill in all fields.");
+          return;
+        }
+
+        setLoading("loginBtn", true);
+        clearMessages();
+
+        try {
+          const res = await fetch(`${BASE_URL}/api/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            showError(data.error || "Invalid email or password.");
+            return;
+          }
+
+          sessionStorage.setItem("user", JSON.stringify(data.user));
+          showSuccess("Welcome back! Redirecting…");
+          setTimeout(() => (window.location.href = "index.html"), 1000);
+        } catch {
+          showError("Connection error. Please try again.");
+        } finally {
+          setLoading("loginBtn", false);
+        }
+      }
+
+      /* ── USER REGISTER ── */
+      async function registerUser() {
+        const name = document.getElementById("regName").value.trim();
+        const email = document.getElementById("regEmail").value.trim();
+        const password = document.getElementById("regPassword").value.trim();
+
+        if (!name || !email || !password) {
+          showError("Please fill in all fields.");
+          return;
+        }
+        if (password.length < 6) {
+          showError("Password must be at least 6 characters.");
+          return;
+        }
+
+        setLoading("registerBtn", true);
+        clearMessages();
+
+        try {
+          const res = await fetch(`${BASE_URL}/api/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, password }),
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            showError(data.error || "Registration failed.");
+            return;
+          }
+
+          showSuccess("Account created! Signing you in…");
+          setTimeout(() => (window.location.href = "index.html"), 1200);
+        } catch {
+          showError("Connection error. Please try again.");
+        } finally {
+          setLoading("registerBtn", false);
+        }
+      }
+
+      /* ── ADMIN LOGIN ── */
+      async function loginAdmin() {
+        const email = document.getElementById("adminEmail").value.trim();
+        const password = document.getElementById("adminPassword").value.trim();
+
+        if (!email || !password) {
+          showError("Please enter admin credentials.");
+          return;
+        }
+
+        setLoading("adminBtn", true);
+        clearMessages();
+
+        try {
+          const res = await fetch(`${BASE_URL}/api/admin-login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            showError(data.error || "Invalid admin credentials.");
+            return;
+          }
+
+          sessionStorage.setItem("adminAuth", "true");
+          showSuccess("Access granted. Entering dashboard…");
+          setTimeout(() => (window.location.href = "admin.html"), 1000);
+        } catch {
+          showError("Connection error. Please try again.");
+        } finally {
+          setLoading("adminBtn", false);
+        }
+      }
+
+      /* ── ENTER KEY SUPPORT ── */
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        if (currentRole === "admin") loginAdmin();
+        else if (
+          document.getElementById("registerPanel").classList.contains("active")
+        )
+          registerUser();
+        else loginUser();
+      });
+
+      /* ── PETALS ── */
+      const canvas = document.getElementById("petalCanvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        window.addEventListener("resize", () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        });
+
+        let petals = [];
+        const colors = [
+          "rgba(180,50,80,0.4)",
+          "rgba(212,101,122,0.35)",
+          "rgba(201,168,76,0.2)",
+          "rgba(220,130,150,0.3)",
+        ];
+
+        function makePetal() {
+          return {
+            x: Math.random() * canvas.width,
+            y: -20,
+            size: Math.random() * 9 + 4,
+            vy: Math.random() * 0.7 + 0.3,
+            vx: (Math.random() - 0.5) * 0.5,
+            rot: Math.random() * Math.PI * 2,
+            rspd: (Math.random() - 0.5) * 0.03,
+            alpha: Math.random() * 0.45 + 0.15,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            sway: Math.random() * 0.03,
+            swayOff: Math.random() * Math.PI * 2,
+          };
+        }
+
+        let lastT = 0;
+        function animate(ts) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (ts - lastT > 700 && petals.length < 25) {
+            petals.push(makePetal());
+            lastT = ts;
+          }
+          petals = petals.filter((p) => p.y < canvas.height + 30);
+          petals.forEach((p) => {
+            p.y += p.vy;
+            p.x += p.vx + Math.sin(ts * 0.001 * 100 * p.sway + p.swayOff) * 0.3;
+            p.rot += p.rspd;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.size * 0.5, p.size, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+          requestAnimationFrame(animate);
+        }
+        animate(0);
+      }
+    </script>
+  </body>
+</html>

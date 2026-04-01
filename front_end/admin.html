@@ -106,6 +106,26 @@
     <div class="admin-nav">
       <div class="admin-brand">GODVALLEY</div>
       <div class="admin-badge">Admin Dashboard</div>
+      <button
+        onclick="logoutAdmin()"
+        style="
+          background: none;
+          border: 1px solid rgba(181, 32, 66, 0.4);
+          color: var(--rose-bright);
+          padding: 8px 20px;
+          font-family: &quot;Cinzel&quot;, serif;
+          font-size: 0.7rem;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          cursor: pointer;
+          border-radius: 2px;
+          transition: all 0.3s;
+        "
+        onmouseover="this.style.background = 'rgba(139,26,47,0.2)'"
+        onmouseout="this.style.background = 'none'"
+      >
+        Logout
+      </button>
     </div>
 
     <!-- STATS -->
@@ -164,6 +184,11 @@
     </div>
 
     <script>
+      /* ── AUTH GUARD ── */
+      if (sessionStorage.getItem("adminAuth") !== "true") {
+        window.location.href = "login.html";
+      }
+
       const BASE_URL = "https://godvalley-backend.onrender.com";
       let orders = [];
       let contacts = [];
@@ -260,6 +285,11 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ status: "Delivered" }),
         });
+        function logoutAdmin() {
+          sessionStorage.removeItem("adminAuth");
+          window.location.href = "login.html";
+        }
+
         loadOrders();
         loadAnalytics();
       }
